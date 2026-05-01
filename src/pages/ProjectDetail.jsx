@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import api from '../api/axios';
 import toast from 'react-hot-toast';
 import { Plus, Trash2, UserPlus } from 'lucide-react';
+import { useState, useEffect, useCallback } from 'react';
 
 const STATUSES = ['todo', 'inprogress', 'done'];
 const LABELS = { todo: 'To Do', inprogress: 'In Progress', done: 'Done' };
@@ -18,10 +18,15 @@ export default function ProjectDetail() {
   const [memberEmail, setMemberEmail] = useState('');
   const [form, setForm] = useState({ title: '', description: '', dueDate: '', priority: 'medium', assignedTo: '' });
 
-  const loadProject = () => api.get(`/projects/${id}`).then(r => setProject(r.data));
-  const loadTasks = () => api.get(`/tasks/project/${id}`).then(r => setTasks(r.data));
+  const loadProject = useCallback(() => {
+  return api.get(`/projects/${id}`).then(r => setProject(r.data));
+}, [id]);
 
-  useEffect(() => { loadProject(); loadTasks(); }, [id]);
+const loadTasks = useCallback(() => {
+  return api.get(`/tasks/project/${id}`).then(r => setTasks(r.data));
+}, [id]);
+
+  useEffect(() => { loadProject(); loadTasks(); }, [loadProject, loadTasks]);
 
   const createTask = async () => {
     if (!form.title) return toast.error('Title required');
